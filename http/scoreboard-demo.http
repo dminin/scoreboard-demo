@@ -128,7 +128,7 @@ POST {{baseUrl}}/api/matches/{{uruguayId}}/finish
 > {% client.test("Not found", () => client.assert(response.status === 404)); %}
 
 ### 20. Concurrency demo: 100 virtual threads race on a separate in-memory scoreboard
-POST {{baseUrl}}/api/demo/concurrency?threads=100
+POST {{baseUrl}}/api/demo/concurrency?threads=1000
 
 > {% client.test("All scenarios are consistent", () => {
     client.assert(response.status === 200);

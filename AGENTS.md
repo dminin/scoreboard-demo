@@ -27,14 +27,10 @@ This file provides guidance to AI Coding Agent when working with code in this re
 ### Dependencies and Patterns
 - Do NOT introduce new dependencies unless absolutely necessary or explicitly requested. Use what is already in the project.
 - Before suggesting a new approach, study and follow existing patterns in the codebase.
-- Use derived JPA queries whenever possible; avoid native queries unless truly required.
-- Do not inject repositories into controllers; always go through the service layer.
-- Use pagination for database queries. Avoid N+1 queries. Avoid complex queries with multiple joins.
 
 ## Code Quality
 
-- **Checkstyle**: Google Java Style base; max line length 200; LF line endings; no tabs. Config at `admin-service-api/src/main/resources/checkstyle/project-checks.xml`.
-- **ArchUnit** (`ArchUnitTestClassesTest`) enforces: no JUnit 4, no `LocalDate` / `LocalDateTime`, no direct `WebClient` (use `OAuth2WebClient`), and `@PreAuthorize` on every controller endpoint (with an explicit allow-list).
+- **Checkstyle**: Google Java Style base; max line length 100; LF line endings; no tabs. Config at `config/checkstyle/checkstyle.xml`.
 - **JaCoCo**: Code coverage reporting.
 
 ## Code Style & Diffs
@@ -45,25 +41,16 @@ This file provides guidance to AI Coding Agent when working with code in this re
 ## "Ask first" changes
 
 - Adding Maven dependencies / changing dependency versions.
-- Changing database migrations / schema behavior.
-- Changing security/authz behavior or `@PreAuthorize` rules.
-- Privilege self-escalation rules, grant allow-lists, or other product-policy authz beyond wiring an agreed permission string.
 - Large refactors or cross-cutting rewrites.
 - Renaming public API paths that already ship — align only after an explicit decision.
-- Renaming shared Redis key prefixes (`ephemeral-access-grants:v1:…`) that auth-server also reads/writes — only with an explicit cross-repo plan.
 
 ## Never do
 
 - Publish to remote Git. Pushing (incl. force-push), deleting remote branches/tags, and opening or merging PRs are developer-only, even when asked for the underlying change. Leave work as local commits or uncommitted changes
 - Restore changes the developer reverted. Treat any revert, manual edit, or discard of your edits as the new base and reason forward from it; ask if the intent is unclear
 - Commit secrets or credentials (including in test resources)
-- Bypass validation or exception standardization (use `CoreServiceAdvice`)
-- Use `@Scheduled` for jobs (use Quartz)
-- Use raw `WebClient` for external calls (use `OAuth2WebClient`)
-- Mock the database in integration tests
 - Use JUnit 4
 - Use `LocalDateTime` or `LocalDate`
 - Leave unused code (DTOs, services, methods) in the codebase — remove it immediately
-- Add `@Parameter` annotations directly in controller methods (use `@*OpenApiDoc` annotations instead)
 - Use `List` when `Set` is more appropriate (for unique collections)
 

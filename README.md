@@ -107,7 +107,7 @@ com.sportradar.scoreboard.demo
 ├── controller   REST endpoints
 ├── exception    Exceptions and the ProblemDetail handler
 ├── model        Request and response DTOs
-└── service      Service interface and its implementation (impl)
+└── service      Scoreboard and concurrency demo services
 ```
 
 ## Code quality
