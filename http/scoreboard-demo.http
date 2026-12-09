@@ -1,0 +1,128 @@
+### 1. Start Mexico - Canada
+POST {{baseUrl}}/api/matches
+Content-Type: application/json
+
+{"homeTeam": "Mexico", "awayTeam": "Canada"}
+
+> {%
+    client.test("Match started", () => client.assert(response.status === 201));
+    client.global.set("mexicoId", response.body.id);
+%}
+
+### 2. Start Spain - Brazil
+POST {{baseUrl}}/api/matches
+Content-Type: application/json
+
+{"homeTeam": "Spain", "awayTeam": "Brazil"}
+
+> {% client.global.set("spainId", response.body.id); %}
+
+### 3. Start Germany - France
+POST {{baseUrl}}/api/matches
+Content-Type: application/json
+
+{"homeTeam": "Germany", "awayTeam": "France"}
+
+> {% client.global.set("germanyId", response.body.id); %}
+
+### 4. Start Uruguay - Italy
+POST {{baseUrl}}/api/matches
+Content-Type: application/json
+
+{"homeTeam": "Uruguay", "awayTeam": "Italy"}
+
+> {% client.global.set("uruguayId", response.body.id); %}
+
+### 5. Start Argentina - Australia (team names are normalized)
+POST {{baseUrl}}/api/matches
+Content-Type: application/json
+
+{"homeTeam": "  argentina ", "awayTeam": "AUSTRALIA"}
+
+> {%
+    client.global.set("argentinaId", response.body.id);
+    client.test("Names normalized", () => client.assert(response.body.homeTeam === "Argentina"));
+%}
+
+### 6. Update Mexico 0 - Canada 5
+PUT {{baseUrl}}/api/matches/{{mexicoId}}/score
+Content-Type: application/json
+
+{"homeScore": 0, "awayScore": 5}
+
+### 7. Update Spain 10 - Brazil 2
+PUT {{baseUrl}}/api/matches/{{spainId}}/score
+Content-Type: application/json
+
+{"homeScore": 10, "awayScore": 2}
+
+### 8. Update Germany 2 - France 2
+PUT {{baseUrl}}/api/matches/{{germanyId}}/score
+Content-Type: application/json
+
+{"homeScore": 2, "awayScore": 2}
+
+### 9. Update Uruguay 6 - Italy 6
+PUT {{baseUrl}}/api/matches/{{uruguayId}}/score
+Content-Type: application/json
+
+{"homeScore": 6, "awayScore": 6}
+
+### 10. Update Argentina 3 - Australia 1
+PUT {{baseUrl}}/api/matches/{{argentinaId}}/score
+Content-Type: application/json
+
+{"homeScore": 3, "awayScore": 1}
+
+### 11. Summary: Uruguay, Spain, Mexico, Argentina, Germany
+GET {{baseUrl}}/api/matches
+
+> {%
+    client.test("Summary order", () => {
+        const order = response.body.map(m => m.homeTeam).join(",");
+        client.assert(order === "Uruguay,Spain,Mexico,Argentina,Germany", "Got: " + order);
+    });
+%}
+
+### 12. Get one match
+GET {{baseUrl}}/api/matches/{{spainId}}
+
+### 13. Finish Uruguay - Italy
+POST {{baseUrl}}/api/matches/{{uruguayId}}/finish
+
+> {% client.test("Match finished", () => client.assert(response.status === 204)); %}
+
+### 14. Summary without Uruguay - Italy
+GET {{baseUrl}}/api/matches
+
+### 15. Finished matches (extra feature), most recent first
+GET {{baseUrl}}/api/matches/finished
+
+### 16. Error: team already plays (409)
+POST {{baseUrl}}/api/matches
+Content-Type: application/json
+
+{"homeTeam": "Spain", "awayTeam": "Portugal"}
+
+> {% client.test("Conflict", () => client.assert(response.status === 409)); %}
+
+### 17. Error: team plays against itself (400)
+POST {{baseUrl}}/api/matches
+Content-Type: application/json
+
+{"homeTeam": "Portugal", "awayTeam": "portugal"}
+
+> {% client.test("Bad request", () => client.assert(response.status === 400)); %}
+
+### 18. Error: negative score (400)
+PUT {{baseUrl}}/api/matches/{{spainId}}/score
+Content-Type: application/json
+
+{"homeScore": -1, "awayScore": 2}
+
+> {% client.test("Bad request", () => client.assert(response.status === 400)); %}
+
+### 19. Error: finished match is not in progress (404)
+POST {{baseUrl}}/api/matches/{{uruguayId}}/finish
+
+> {% client.test("Not found", () => client.assert(response.status === 404)); %}
