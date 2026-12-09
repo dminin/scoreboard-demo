@@ -30,6 +30,7 @@ The JaCoCo report is in `target/site/jacoco/index.html`.
 | POST   | `/api/matches/{id}/finish`   | Finish a match                               | 204     |
 | GET    | `/api/matches`               | Summary of the matches in progress           | 200     |
 | GET    | `/api/matches/finished`      | Finished matches, most recent first          | 200     |
+| POST   | `/api/demo/concurrency`      | Run the concurrency demo                     | 200     |
 
 Request bodies:
 
@@ -66,10 +67,34 @@ Errors use the RFC 9457 `ProblemDetail` format.
 | 404    | No match in progress with the given id                       |
 | 409    | A team already plays in a match in progress                  |
 
+### Concurrency demo
+
+`POST /api/demo/concurrency?threads=50` runs 3 scenarios on a new `InMemoryScoreboard`, so the
+main scoreboard does not change. All virtual threads wait on a latch and then start at the
+same time. `threads` must be between 2 and 1000 (default 50), else the response is 400.
+
+| Scenario             | What the threads do                | Expected result               |
+|----------------------|------------------------------------|-------------------------------|
+| `sameMatchStart`     | Start the same match               | 1 succeeds, the others fail   |
+| `distinctMatchStart` | Start a different match each       | All succeed with unique ids   |
+| `sameMatchFinish`    | Finish the same match              | 1 succeeds, the others fail   |
+
+```json
+{
+  "threads": 50,
+  "scenarios": [
+    {"name": "sameMatchStart", "attempts": 50, "succeeded": 1, "failed": 49, "uniqueIds": 1, "consistent": true},
+    {"name": "distinctMatchStart", "attempts": 50, "succeeded": 50, "failed": 0, "uniqueIds": 50, "consistent": true},
+    {"name": "sameMatchFinish", "attempts": 50, "succeeded": 1, "failed": 49, "uniqueIds": 1, "consistent": true}
+  ]
+}
+```
+
 ## Demo script
 
 `http/scoreboard-demo.http` runs the full scenario: it starts 5 matches, updates the scores,
-checks the summary order, finishes a match and checks the error responses.
+checks the summary order, finishes a match, checks the error responses and runs the
+concurrency demo.
 
 Open the file in IntelliJ IDEA, select the `local` environment
 (`http/http-client.env.json`) and click **Run All**. The app must be running.
